@@ -632,6 +632,15 @@ struct WgpuAtlasTexture {
     live_atlas_keys: u32,
 }
 
+// On WebGPU, wgpu leaves a dropped texture to the JavaScript garbage collector,
+// which doesn't know how much GPU memory the texture holds.
+#[cfg(target_family = "wasm")]
+impl Drop for WgpuAtlasTexture {
+    fn drop(&mut self) {
+        self.texture.destroy();
+    }
+}
+
 impl WgpuAtlasTexture {
     fn allocate(&mut self, size: Size<DevicePixels>) -> Option<AtlasTile> {
         if !self.dedicated && self.live_atlas_keys >= MAX_PACKED_TILES_PER_TEXTURE {
