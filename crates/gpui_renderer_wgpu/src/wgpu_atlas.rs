@@ -632,11 +632,13 @@ struct WgpuAtlasTexture {
     live_atlas_keys: u32,
 }
 
-// On WebGPU, wgpu leaves a dropped texture to the JavaScript garbage collector,
-// which doesn't know how much GPU memory the texture holds.
-#[cfg(target_family = "wasm")]
 impl Drop for WgpuAtlasTexture {
     fn drop(&mut self) {
+        // On WebGPU, wgpu leaves a dropped texture to the JavaScript garbage collector,
+        // which doesn't know how much GPU memory the texture holds.
+        // See https://github.com/gfx-rs/wgpu/issues/4092. Remove this once
+        // https://github.com/gfx-rs/wgpu/pull/11527 ships.
+        #[cfg(target_family = "wasm")]
         self.texture.destroy();
     }
 }
